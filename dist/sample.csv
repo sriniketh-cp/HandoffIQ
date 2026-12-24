@@ -1,0 +1,7 @@
+ticket,handoff,decision,window,requested,checked,checkTime,status,source,sourceOrder,event,recorded,visible,sourceStatus,action
+M39,11:58,12:00,10,,810,11:55,Out for delivery,Transcript,810,11:52,11:52,,,ASK_ID
+G52,11:58,12:00,10,462,462,11:50,In transit,Carrier,462,11:50,11:51,,In transit,LOOKUP
+R71,11:58,12:00,10,517,517,11:56,In transit,Carrier,517,11:56,11:57,,Failed,In transit
+L26,11:58,12:00,10,927,927,11:51,Out for delivery,Carrier,927,11:51,11:52,11:59,Out for delivery,Out for delivery
+D18,11:59,12:00,10,358,358,11:58,In transit,Carrier,358,11:59,11:59,,Delivered,In transit
+Late,11:58,12:00,10,135,135,11:55,Delayed,Carrier,135,11:57,12:01,,Delivered,LOOKUP
