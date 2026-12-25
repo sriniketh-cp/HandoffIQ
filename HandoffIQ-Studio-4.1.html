@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Delivery replay · HandoffIQ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#182c44;font:16px/1.48 system-ui,sans-serif}header{background:#112238;color:white}nav,main{width:min(1180px,94%);margin:auto}nav,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}nav{min-height:68px}strong{font-size:22px;letter-spacing:-1px;margin-right:auto}strong span{color:#64e2c7}a{color:#08695e;font-weight:600;font-size:14px}nav a{color:white;text-decoration:none}h1,h2,p{margin:0}h1{letter-spacing:-1px;font-size:30px}h2{font-size:18px}small,.small{color:#53667b;font-size:14px}.title{margin:26px 0 19px}.push{margin-left:auto}button,input,select,.upload{font:600 14px system-ui;color:inherit;background:white;border:1px solid #cdd8e2;border-radius:8px;padding:10px 12px;cursor:pointer}input,select{width:100%;display:block;margin-top:6px;height:42px;font-weight:500}input{cursor:text}select{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23587089' fill='none' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 8px center;padding-right:26px}button:hover,a:hover{opacity:.8}.primary{background:#006e63;color:white;border-color:#006e63}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:start}.panel{background:white;border:1px solid #dbe3ec;border-radius:14px;box-shadow:0 2px 5px #16283406;padding:22px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:15px 0}label{font-size:14px;font-weight:600}section+section{padding-top:18px;border-top:1px solid #dce4ef;margin-top:19px}.signal{border-radius:10px;padding:17px;margin:15px 0;background:#fff3dc;color:#844b00}.good{background:#e0f6ef;color:#006953}.risk{background:#ffebee;color:#a32741}.unknown{background:#eff1f9;color:#4c5272}.signal h2{font-size:22px}.signal p{margin-top:6px;font-size:15px}.answer{margin:20px 0;border-left:3px solid #219587;padding-left:14px}.answer b{display:block;font-size:18px;margin:3px 0}.answer p{font-size:15px;color:#435670}aside{position:sticky;top:16px}footer{margin:22px 0 40px}.scroll{overflow:auto;max-height:330px;margin-top:14px}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid #e0e7ed}th{background:#eff4f8;position:sticky;top:0}#batch{margin-top:20px}#error{color:#af2441;margin-bottom:10px}#error:empty{display:none}summary{cursor:pointer;font-weight:600}details p{margin-top:9px}button:disabled{opacity:.45}#totals{margin-top:14px}.pill{background:#e7f1f5;padding:5px 10px;border-radius:6px;font-size:14px}
+@media(min-width:1100px){#base,#note{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.panel{padding:16px}.push{margin-left:0}nav{gap:10px}nav a{font-size:13px}aside{position:static}.row{gap:9px}strong{font-size:19px}}
+[hidden]{display:none!important}.grid>*{min-width:0}</style><style>:root{--ink:#10283e;--mint:#80efd2;--sea:#00695e}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#f1f5f7}
+header{background:var(--ink)}
+nav{min-height:58px}
+nav strong:before{content:'↳';display:inline-block;border-radius:7px;background:var(--mint);color:var(--ink);margin-right:9px;padding:0 7px;font-size:19px}
+nav a{padding:6px 0}
+.title{margin:19px 0}
+.guide{padding:18px 22px}
+.guide p{font-size:15px;color:#415568;margin:4px 0 13px;max-width:940px}
+.tag,#compare small,#split small{font-weight:700;font-size:12px;letter-spacing:1.15px;text-transform:uppercase}
+.tag{color:var(--sea);margin-bottom:3px}
+.choices{gap:8px}
+.choices button[aria-pressed=true],#totals button[aria-pressed=true]{background:#dcfaf1;border-color:var(--sea);color:#00574e;box-shadow:inset 0 0 0 1px var(--sea)}
+.choices button[aria-pressed=true]:before{content:'✓ ';font-weight:800}
+#replay{background:linear-gradient(116deg,#11283f,#0d2638);color:white;border-radius:17px;padding:clamp(16px,2.3vw,28px);margin:16px 0 22px;scroll-margin:12px}
+#replay small{color:#bdd0df}
+#replay h2{font-size:23px;letter-spacing:-.5px}
+#stamp{color:var(--mint);overflow-wrap:anywhere}
+#switch{background:var(--mint);border-color:transparent;color:#063a32;padding:13px 18px;font-size:15px}
+#switch[aria-pressed=true]{background:transparent;border:1px solid var(--mint);color:var(--mint)}
+#compare{display:grid;grid-template-columns:1fr auto 1fr;gap:13px;align-items:stretch;margin:20px 0 12px}
+#compare article{background:#1d3951;border:1px solid #405b70;border-radius:12px;padding:16px 19px;overflow-wrap:anywhere;min-width:0}
+#compare b{display:block;font-size:clamp(21px,2.4vw,30px);letter-spacing:-.6px;margin:3px 0}
+#compare p{font-size:15px;color:#d9e7f0}
+#arrow{align-self:center;color:var(--mint);font-size:29px}
+#compare #afterCard.active{background:#d7f9ed;border-color:#88dec9;color:#073f3b}
+#afterCard.active p,#afterCard.active small{color:#18544b}
+#compare #afterCard.hold{background:#413b32;border-color:#9b825e;color:#ffdfa2}
+#explain{color:#ddfff6;border-left:3px solid var(--mint);padding:3px 12px;margin:15px 0 22px;font-size:15px}
+#explain[data-flag=hold]{border-color:#ffd084}
+h3{font-size:17px;margin:0}
+#path{display:flex;margin:15px 0 18px}
+#path button{position:relative;flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:transparent;border:none;padding:19px 6px 7px 1px;color:white;min-width:0;overflow-wrap:anywhere}
+#path button:before,#path button:after{content:'';position:absolute;top:6px;left:0;height:2px;background:#52718a;width:100%}
+#path button:last-child:before{display:none}
+#path button:after{width:10px;height:10px;top:2px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 3px #173b50}
+#path .focus:after{background:#ffd084;box-shadow:0 0 0 4px #735936}
+#path time{color:var(--mint);font-variant-numeric:tabular-nums;font-size:18px}
+#path .focus time{color:#ffd084}
+#path button:hover{text-decoration:underline}
+#path small{font-weight:400}
+#split{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:12px}
+#split article{padding-top:12px;border-top:1px solid #466076}
+#split b{display:block;margin:4px 0}
+#split p{color:#d8e3ef;font-size:14px}
+#totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:16px 0}
+#totals button{text-align:left}
+#totals b{display:block;font-size:23px}
+#batch .row{align-items:end}
+#table{padding:5px 0}
+#table button{color:var(--sea)}
+:focus-visible{outline:3px solid #e6a143;outline-offset:3px}
+#entry,#batch{scroll-margin:16px}
+@media(max-width:720px){
+ nav{padding:10px 0}nav strong{width:100%}
+ #compare,#split{grid-template-columns:1fr;gap:8px}
+ #arrow{display:none}
+ #path{display:block}
+ #path button{width:100%;display:grid;grid-template-columns:60px 1fr;padding:5px 0 9px 22px}
+ #path small{grid-column:2}
+ #path button:before{width:2px;height:100%;left:4px;top:13px}
+ #path button:after{top:11px}
+ .guide{padding:16px}
+ #batch label{width:100%}
+ #switch{width:100%}
+ input,select{min-width:0}
+}
+
+/* Keep every filter discoverable on touch screens as well as with a mouse. */
+#totals button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 3px;min-height:84px;grid-template-rows:1fr auto;position:relative;padding:12px}
+#totals button b{grid-row:2;grid-column:1}
+#totals .cue{grid-row:2;grid-column:2;font-size:13px;font-weight:700;color:#00675e;text-decoration:underline;text-underline-offset:3px}
+#totals button[aria-pressed=true] .cue{text-decoration:none}
+#totals button:hover{opacity:1;background:#ecfaf6;border-color:var(--sea)}
+#totals button:focus-visible{outline:3px solid #b46800;outline-offset:2px}
+@media(max-width:540px){#totals{grid-template-columns:repeat(2,minmax(0,1fr))}#totals button{padding:9px}#totals button:first-child{grid-column:1/-1;min-height:64px}}
+</style>
+<header><nav><strong>Handoff<span>IQ</span></strong><a href="#batch">Review queue</a><a href="#entry">Edit ticket</a><a href="https://sriniketh-cp.github.io/HandoffIQ/dist/">Simulator</a><a href="https://sriniketh-cp.github.io/HandoffIQ/dist/#research">Research Lab</a></nav></header>
+<main>
+<div class="title row"><div><h1>Delivery Handoff Replay</h1><p class=small>Delivery policy v1 · One day, one time zone · Use fictional IDs only</p></div><div class="push row"><a id="sample" download="sample.csv">Sample CSV</a><button id=demo>Load 6 examples</button><button id=upload class=primary>Import CSV</button><input type=file id=file accept=".csv" style="display:none"></div></div>
+<section class="panel guide">
+<div class="tag">Guided example &nbsp; / &nbsp; M39</div>
+<h2>The customer already gave the order ID. Why ask again?</h2>
+<p>At 11:58 the bot handed over a tracking result without saying which order the customer wanted. At noon the employee asked for the ID. Try changing when the transcript was recorded.</p>
+<div class="row choices"><button data-time="11:52">11:52 · Shareable</button><button data-time="11:59">11:59 · After transfer</button><button data-time="12:01">12:01 · After decision</button><small>Choosing a scenario resets the form.</small></div></section>
+<section id="replay">
+<div class=row><div><div class=tag id=stamp></div><h2>What would a better handoff change?</h2></div>
+<button class=push id=switch aria-pressed="false">Replay corrected note</button></div>
+<div id=compare aria-live=polite>
+<article><small>Original note</small><b id=before></b><p id=reason></p></article>
+<span id=arrow aria-hidden=true>→</span>
+<article id=afterCard><small id=mode>Corrected note</small><b id=after></b><p id=basis></p></article>
+</div>
+<div id=explain aria-live=polite></div>
+<div class=row><h3>Evidence timeline</h3><small>Select an event to inspect the input.</small></div>
+<div id=path></div>
+<div id=split></div>
+<small>Based on the times and access you enter. Simulations cannot establish fault or time saved.</small>
+</section><p id=error role=alert></p>
+<div class=grid>
+<form class=panel id=entry>
+<section><div class=row><h2>Decision timeline</h2><button class=push type=button id=reset>Reset example</button></div><div id=base class=fields></div></section>
+<section><h2>AI handoff note</h2><small>Leave an order ID blank if missing or ambiguous.</small><div id=note class=fields></div></section>
+<section><h2>Original evidence</h2><small>Supply one authoritative correction. Other fields stay as written in the note.</small><div id=sourceFields class=fields></div><small>Leave “Visible from” blank if the employee never saw the source. A blank transcript ID means the request was unclear.</small></section>
+<section><h2>Recorded employee action</h2><div id=employee class=fields></div><button class=primary type=submit>Add to review list</button></section>
+</form>
+<aside class=panel><div class=row><h2>Live assessment</h2><span class="push pill" id=code></span></div><div id=out aria-live=polite></div>
+<details><summary>How the policy works</summary><p>Ask for an ID if the target is unclear. Otherwise reuse only a successful matching result younger than the selected limit. All other cases require a lookup.</p><p>The transcript replaces the requested order. A carrier record replaces the check details. A source recorded after transfer cannot explain an omission at transfer. A source recorded after the decision cannot support a verdict.</p><p>Choose Yes only when the sender could access and share the source at transfer. Recording time alone cannot establish access. A review flag compares recommendations even if the action is missing. A flag calls for review and cannot prove employee fault or labour savings.</p></details></aside></div>
+<section class=panel id=batch><div class=row><h2>Review queue</h2><button class=push id=clear>Clear list</button><button class=primary id=download>Export filtered CSV</button></div>
+<p class=small>Select a filter below, then click a ticket ID to replay it. Counts cover all saved tickets.</p>
+<div id=totals role=group aria-label="Filter tickets by handoff review"></div><div class=row><label>Find a ticket<input id=query type=search placeholder="Ticket ID"></label>
+<label>Employee action<select id=align><option value="">All actions</option><option>Matches visible evidence</option><option>Differs from visible evidence</option><option>Unknown</option></select></label>
+<button id=all>Reset filters</button><small class=push id=count role=status></small></div>
+<div class=scroll id=table></div></section><footer class=small>Records stay in this tab and clear on reload. CSV import replaces the review list after validation. Maximum 1,000 rows or 1 MB. <a href="https://github.com/sriniketh-cp/HandoffIQ">Project on GitHub</a></footer></main>
+<script type=module>const rawCSV="ticket,handoff,decision,window,requested,checked,checkTime,status,source,sourceOrder,event,recorded,visible,sourceStatus,action,transferAccess\nM39,11:58,12:00,10,,810,11:55,Out for delivery,Transcript,810,11:52,11:52,,,ASK_ID,Yes\nG52,11:58,12:00,10,462,462,11:50,In transit,Carrier,462,11:50,11:51,,In transit,LOOKUP,Yes\nR71,11:58,12:00,10,517,517,11:56,In transit,Carrier,517,11:56,11:57,,Failed,In transit,Unknown\nL26,11:58,12:00,10,927,927,11:51,Out for delivery,Carrier,927,11:51,11:52,11:59,Out for delivery,Out for delivery,Yes\nD18,11:59,12:00,10,358,358,11:58,In transit,Carrier,358,11:59,11:59,,Delivered,In transit,No\nLate,11:58,12:00,10,135,135,11:55,Delayed,Carrier,135,11:57,12:01,,Delivered,LOOKUP,Unknown\n";
+document.getElementById("sample").href=URL.createObjectURL(new Blob([rawCSV]));
+const statuses=['In transit','Out for delivery','Delivered','Delayed','Failed','Unknown']
+const actions=['ASK_ID','LOOKUP',...statuses.slice(0,4),'Missing']
+const legacy=['ticket','handoff','decision','window','requested','checked','checkTime','status','source','sourceOrder','event','recorded','visible','sourceStatus','action']
+const fields=[...legacy,'transferAccess']
+const minute=s=>Number(s.slice(0,2))*60+Number(s.slice(3))
+const label={ASK_ID:'Ask for ID',LOOKUP:'New lookup'}
+const display=a=>label[a]||('Reuse · '+a)
+function decide(target,id,time,status,now,limit){
+ const age=time?minute(now)-minute(time):null
+ if(!target)return ['ASK_ID','The requested order is unclear.']
+ if(!id||target!==id)return ['LOOKUP','The check cannot be matched to the requested order.']
+ if(!statuses.slice(0,4).includes(status))return ['LOOKUP','No successful tracking result is available.']
+ if(age===null||age<0)return ['LOOKUP','The age of the check cannot be verified.']
+ if(age>=limit)return ['LOOKUP',age+' min old. Reuse requires less than '+limit+' min.']
+ return [status,'Matching order and successful check, '+age+' min old.']
+}
+function validate(x){
+ const fail=m=>{throw Error(m)}
+ for(const k of legacy)if(typeof x[k]!=='string')fail('Missing field '+k)
+ for(const k of ['ticket','requested','checked','sourceOrder']){
+  if((x[k]||k==='ticket')&&!/^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/.test(x[k]))fail('Invalid '+k+' ID')
+ }
+ if(!['5','10','15','30'].includes(x.window))fail('Choose a supported validity window')
+ if(!actions.includes(x.action)||!statuses.includes(x.status)||!['Transcript','Carrier','Unavailable'].includes(x.source))fail('Unknown action, status or source')
+ const access=x.transferAccess??"Unknown"
+ if(!['Unknown','Yes','No'].includes(access))fail('Transfer access must be Yes, No or Unknown')
+ if(access==='Yes'&&(x.source==='Unavailable'||x.recorded>x.handoff))fail('Transfer access requires a source recorded by transfer')
+ const has=x.source!=='Unavailable'
+ if(x.source==='Carrier'&&!statuses.includes(x.sourceStatus))fail('Choose a carrier outcome')
+ for(const k of ['decision','handoff','checkTime',...(has?['recorded','visible','event']:[])]){
+  if(!x[k]&&['visible','checkTime'].includes(k))continue
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(x[k]))fail('Use HH:MM for '+k)
+ }
+ if(x.handoff>x.decision||x.checkTime>x.handoff)fail('The note check must precede or coincide with transfer, and transfer with the decision.')
+ if(has&&(x.event>x.recorded||(x.visible&&x.visible<x.recorded)))fail('The event must occur before or at recording, then become visible.')
+}
+function audit(x){
+ validate(x)
+ const note=[x.requested,x.checked,x.checkTime,x.status]
+ const revised=x.source==='Transcript'?[x.sourceOrder,...note.slice(1)]:[x.requested,x.sourceOrder,x.event,x.sourceStatus]
+ const known=x.source!=='Unavailable'&&x.recorded<=x.decision
+ const seen=known&&!!x.visible&&x.visible<=x.decision
+ const eligible=known&&x.recorded<=x.handoff&&x.transferAccess==='Yes'
+ const score=values=>decide(...values,x.decision,Number(x.window))
+ const [local,why]=score(seen?revised:note)
+ const [full,basis]=known?score(revised):[null,x.source==='Unavailable'?'The source is missing.':'The record arrived after the decision and was excluded.']
+ const corrected=eligible?full:null
+ const actual=x.action
+ const alignment=actual==='Missing'?'Unknown':actual===local?'Matches visible evidence':'Differs from visible evidence'
+ const extra=a=>a==='ASK_ID'||a==='LOOKUP'
+ let verdict
+ if(!full||actual==='Missing')verdict='Insufficient evidence'
+ else if(actual===full)verdict=extra(full)?'Necessary verification':'Correct reuse'
+ else if(extra(full))verdict='Required check missed'
+ else if(extra(actual))verdict='Potential rework'
+ else verdict='Incorrect status reused'
+ // The comparison is about evidence, independently of the recorded action.
+ const [noteAction]=score(note)
+ let review
+ if(!known) review='Insufficient source evidence'
+ else if(x.recorded>x.handoff) review='Recorded after transfer'
+ else if(x.transferAccess==='No') review='Unavailable to sender'
+ else if(noteAction===full) review='Same recommendation'
+ else if(!eligible) review='Sender access unknown'
+ else if(seen) review='Visible by decision'
+ else review='Review handoff'
+ const attribution={
+  'Insufficient source evidence':basis,
+  'Recorded after transfer':'The record arrived too late to include in the handoff.',
+  'Unavailable to sender':'The sender could not pass this record on.',
+  'Same recommendation':'Adding the source would leave the next step unchanged.',
+  'Sender access unknown':'The record existed. We do not know if the sender could share it.',
+  'Visible by decision':'The employee already had access when deciding. Review how the source was displayed.',
+  'Review handoff':'The sender could share the record. Including it would change the suggested next step. Check why it was omitted.'
+ }[review]
+ return {policy:'Delivery v1 / '+x.window+' min',verdict,alignment,local,why,full,basis,corrected,attribution,review,noteAction}
+}
+function encode(rows){
+ return rows.map(r=>r.map(value=>{
+ let s=String(value??'')
+ if(/^[\s]*[=+@-]/.test(s))s="'"+s
+ return '"'+s.replace(/"/g,'""')+'"'
+ }).join(',')).join('\r\n')
+}
+function parse(csv){
+ if(new TextEncoder().encode(csv).length>1000000)throw Error('Maximum file size is 1 MB.')
+ const lines=[]
+ let row=[],field='',quoted=false,closed=false
+ const text=csv.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')+'\n'
+ for(let i=0;i<text.length;i++){
+  const c=text[i]
+  if(quoted){
+   if(c!=='"')field+=c
+   else if(text[i+1]==='"'){field+='"';i++}
+   else{quoted=false;closed=true}
+  }else if(c===','||c==='\n'){
+   row.push(field.trim());field='';closed=false
+   if(row.length>fields.length)throw Error('Too many columns')
+   if(c==='\n'){
+    if(row.length>1||row[0])lines.push(row)
+    row=[]
+    if(lines.length>1001)throw Error('Maximum 1,000 tickets')
+   }
+  }else if(closed)throw Error('Unexpected text after quote')
+  else if(c==='"'&&!field)quoted=true
+  else if(c==='"')throw Error('Unexpected quote')
+  else field+=c
+ }
+ if(quoted||lines.length<2)throw Error('Incomplete CSV or no data')
+ const head=lines.shift()
+ if(new Set(head).size!==head.length)throw Error('Duplicate column name')
+ const unknown=head.findIndex(k=>!fields.includes(k))
+ if(unknown>=0)throw Error('Unsupported column '+(unknown+1))
+ if(!legacy.every(k=>head.includes(k)))throw Error('Use the column names in the sample CSV.')
+ const ids=new Set()
+ return lines.map((r,i)=>{
+  try{
+   if(r.length!==head.length)throw Error('Wrong column count')
+   const x=Object.fromEntries(head.map((k,j)=>[k,r[j]]))
+   x.transferAccess = x.transferAccess || "Unknown"
+   validate(x)
+   if(ids.has(x.ticket))throw Error('Duplicate ticket ID')
+   ids.add(x.ticket)
+   return x
+  }catch(e){throw Error('Record '+(i+1)+' · '+e.message)}
+ })
+}
+
+// Each step points to a field in the selected, manually supplied record.
+function timeline(x){
+ validate(x)
+ const events=[]
+ function add(time,key,label,fact){
+  if(time)events.push({time,key,label,fact})
+ }
+ if(x.source!=='Unavailable'){
+  const fact=(x.sourceOrder?'Order '+x.sourceOrder:'Order unclear')+
+   (x.source==='Carrier'?' · '+x.sourceStatus:'')
+  add(x.event,'sourceOrder',x.source,fact)
+  add(x.recorded,'recorded','Recorded',x.recorded>x.decision?'After decision':x.recorded>x.handoff?'After transfer':'By transfer')
+ }
+ add(x.checkTime,'checkTime','Note check',(x.checked||'ID missing')+' · '+x.status)
+ add(x.handoff,'requested','Handoff',x.requested?'Target '+x.requested:'Target unclear')
+ if(x.source!=='Unavailable')add(x.visible,'visible','Employee access',x.visible>x.decision?'After decision':'By decision')
+ add(x.decision,'action','Employee step',x.action==='Missing'?'Unknown':display(x.action))
+ return events.sort((a,b)=>a.time.localeCompare(b.time))
+}
+
+function reviewGroup(review){
+ switch(review){
+  case 'Review handoff': return 'review'
+  case 'Insufficient source evidence':
+  case 'Sender access unknown': return 'unknown'
+  case 'Recorded after transfer':
+  case 'Unavailable to sender': return 'blocked'
+  case 'Same recommendation':
+  case 'Visible by decision': return 'other'
+  default: throw Error('Unexpected handoff assessment')
+ }
+}
+function filterQueue(rows,{category='',query='',alignment=''}={}){
+ const term=query.trim().toLowerCase()
+ return rows.filter(({x,r})=>
+  (!category||reviewGroup(r.review)===category)&&
+  (!alignment||r.alignment===alignment)&&
+  x.ticket.toLowerCase().includes(term))
+}
+function queueCSV(rows){
+ if(!rows.length)throw Error('No rows to export')
+ const data=rows.map(({x,r})=>{
+  const {verdict,...result}=r
+  return {...x,...result,sourceComparisonOnly:verdict}
+ })
+ const keys=Object.keys(data[0])
+ return encode([keys,...data.map(row=>keys.map(key=>row[key]))])
+}
+
+const $=id=>document.getElementById(id)
+const examples=parse(rawCSV)
+const controls={}
+let list=[]
+function group(parent,items){
+ for(const [key,title,choices] of items){
+  const label=document.createElement('label')
+  label.textContent=title
+  const el=document.createElement(Array.isArray(choices)?'select':'input')
+  if(Array.isArray(choices))for(const v of choices)el.add(new Option(key==='action'&&v!=='Missing'?display(v):v,v))
+  else if(choices)el.type='time'
+  else el.maxLength=40
+  controls[key]=el
+  el.name=key
+  label.append(el);$(parent).append(label)
+ }
+}
+group('base',[['ticket','Ticket ID'],['handoff','Transfer',1],['decision','Decision',1],['window','Limit (min)',['5','10','15','30']]])
+group('note',[['requested','Requested ID'],['checked','Checked ID'],['checkTime','Check time',1],['status','Check result',statuses]])
+group('sourceFields',[['source','Source',['Transcript','Carrier','Unavailable']],['transferAccess','Could the sender share it at transfer?',['Unknown','Yes','No']],['sourceOrder','Source order ID'],['event','Event time',1],['recorded','Recorded at',1],['visible','Visible from',1],['sourceStatus','Carrier result',statuses]])
+group('employee',[['action','Action',actions]])
+function get(){
+ return Object.fromEntries(fields.map(k=>[k,controls[k].parentElement.hidden?(k==='transferAccess'?'Unknown':''):controls[k].value.trim()]))
+}
+function load(x){
+ for(const k of fields)controls[k].value=x[k]||(k==='sourceStatus'?'Unknown':'')
+ draw()
+}
+function showReplay(x,r){
+ const area=$('path')
+ for(const b of document.querySelectorAll('[data-time]')){
+  const preset=scenario(b.dataset.time)
+  b.setAttribute('aria-pressed',String(fields.every(k=>preset[k]===x[k])))
+ }
+ $('compare').hidden=!r
+ area.textContent=''
+ $('split').textContent=''
+ $('switch').disabled=!r?.corrected
+ $('switch').setAttribute('aria-pressed','false')
+ $('switch').textContent='Replay corrected note'
+ $('stamp').textContent=r?x.ticket+' · '+r.policy:'Check inputs'
+ if(!r){
+  $('explain').textContent='Resolve the input error below to replay this case.'
+  $('explain').dataset.flag='hold'
+  return
+ }
+ for(const step of timeline(x)){
+  const b=document.createElement('button')
+  for(const [tag,value] of [['time',step.time],['b',step.label],['small',step.fact]]){
+   const el=document.createElement(tag)
+   el.textContent=value
+   b.append(el)
+  }
+  if(step.key==='recorded'||step.key==='requested')b.className='focus'
+  b.onclick=()=>controls[step.key].focus()
+  area.append(b)
+ }
+ function card(name,result,detail){
+  const el=document.createElement('article')
+  for(const [tag,value] of [['small',name],['b',result],['p',detail]]){
+   const item=document.createElement(tag)
+   item.textContent=value
+   el.append(item)
+  }
+  $('split').append(el)
+ }
+ const noteReason=decide(x.requested,x.checked,x.checkTime,x.status,x.decision,Number(x.window))[1]
+ const change=r.noteAction!==r.corrected
+ const share=r.corrected?'Shareable':!r.full?'Unconfirmed':x.recorded>x.handoff?'Too late':x.transferAccess==='No'?'Restricted':'Access unknown'
+ const blocked=!r.full?r.basis:x.recorded>x.handoff?
+  'The source was recorded at '+x.recorded+', after the '+x.handoff+' transfer.':
+  x.transferAccess==='No'?'The sender could not share this record.':'We cannot confirm whether the sender could share this record.'
+ card('Employee view',display(r.local),r.why)
+ card('Source at decision',r.full?display(r.full):'Insufficient evidence',r.basis)
+ card('Sender at transfer',share,r.corrected?r.attribution:blocked)
+ const btn=$('switch')
+ $('before').textContent=display(r.noteAction)
+ $('reason').textContent=noteReason
+ function render(active){
+  btn.setAttribute('aria-pressed',String(active))
+  btn.textContent=!r.corrected?'Replay unavailable':active?'Show original note':'Replay corrected note →'
+  $('afterCard').className=!r.corrected?'hold':active?'active':''
+  $('mode').textContent=active?'Corrected note · simulation':'Corrected note'
+  $('after').textContent=!r.corrected?(!r.full?'Insufficient evidence':share):active?display(r.corrected):'Ready to replay'
+  $('basis').textContent=!r.corrected?blocked:active?r.basis:
+   x.source==='Transcript'?(x.sourceOrder?'Try including the customer’s request for order '+x.sourceOrder+'.':'Try marking the requested order as unclear.'):'Try replacing the check with the carrier record.'
+  $('explain').dataset.flag=r.corrected?'ready':'hold'
+  const alignment=x.action==='Missing'?'The employee’s action is unknown.':x.action===r.local?'The employee followed the rule with the information they had.':'The recorded action differs from the rule for the information available.'
+  const outcome=active?(change?'The corrected note changes the next step. ':'The next step stays the same. '):''
+  $('explain').textContent=outcome+alignment
+ }
+ render(false)
+ btn.onclick=()=>render(btn.getAttribute('aria-pressed')!=='true')
+}
+function draw(){
+ for(const k of ['transferAccess','sourceOrder','event','recorded','visible','sourceStatus'])controls[k].parentElement.hidden=controls.source.value==='Unavailable'||(k==='sourceStatus'&&controls.source.value!=='Carrier')
+ const x=get()
+ $('code').textContent=x.ticket
+ try{
+  const r=audit(x)
+  showReplay(x,r)
+  const color=r.alignment==='Unknown'?'unknown':r.local===x.action?'good':''
+  const block=(title,a,why)=>'<div class="answer"><small>'+title+'</small><b>'+(a?display(a):'Cannot evaluate')+'</b><p>'+why+'</p></div>'
+  $('out').innerHTML='<div class="signal '+color+'"><small>Recorded action vs visible policy</small><h2>'+r.alignment+'</h2></div>'+
+   block('Employee could see',r.local,r.why)+
+   block('Source at decision time',r.full,r.basis)+
+   '<div class="answer"><small>Handoff review</small><b>'+r.review+'</b><p>'+r.attribution+'</p></div>'+
+   (r.corrected?block('If shared at transfer',r.corrected,'Same policy and decision time. This is a simulation.'):'')
+ }catch(e){showReplay(x,null);$('out').textContent=e.message}
+}
+let selected=''
+let filtered=[]
+const categories=[
+ ['','All tickets'],
+ ['review','Review handoff'],
+ ['unknown','Missing evidence'],
+ ['blocked','Late or restricted'],
+ ['other','Visible or unchanged']
+]
+function resetFilters(){
+ selected=''
+ $('query').value=''
+ $('align').value=''
+ refresh()
+}
+function refresh(){
+ const evaluated=list.map(x=>({x,r:audit(x)}))
+ const options={category:selected,query:$('query').value,alignment:$('align').value}
+ filtered=filterQueue(evaluated,options)
+ $('totals').textContent=''
+ for(const [key,title] of categories){
+  const button=document.createElement('button')
+  const count=document.createElement('b')
+  count.textContent=filterQueue(evaluated,{category:key}).length
+  button.textContent=title
+  const cue=document.createElement('span')
+  cue.className='cue'
+  cue.textContent=key===selected?'✓ Selected':'Filter →'
+  cue.setAttribute('aria-hidden','true')
+  button.setAttribute('aria-label',title+', '+count.textContent+(count.textContent==='1'?' ticket':' tickets'))
+  button.setAttribute('aria-controls','table')
+  button.append(count,cue)
+  button.setAttribute('aria-pressed',String(key===selected))
+  button.onclick=()=>{
+   selected=key
+   refresh()
+   $('totals').children[categories.findIndex(c=>c[0]===key)].focus()
+  }
+  $('totals').append(button)
+ }
+ $('count').textContent=categories.find(c=>c[0]===selected)[1]+' · '+filtered.length+' of '+list.length+' tickets'
+ const table=document.createElement('table')
+ table.innerHTML='<thead><tr><th>Ticket</th><th>Handoff review</th><th>Action alignment</th><th>Visible policy</th><th>Decision record</th><th>Employee action</th></tr></thead>'
+ for(const {x,r} of filtered){
+  const row=table.insertRow(),btn=document.createElement('button')
+  btn.textContent=x.ticket
+  btn.onclick=()=>{load(x);$('replay').scrollIntoView()}
+  row.insertCell().append(btn)
+  for(const v of [r.review,r.alignment,display(r.local),r.full?display(r.full):'Unknown',x.action==='Missing'?'Missing':display(x.action)])row.insertCell().textContent=v
+ }
+ $('table').textContent=''
+ $('table').append(filtered.length?table:list.length?'No tickets match. Try resetting filters.':'Add a ticket or load the six fictional examples.')
+ $('download').disabled=!filtered.length
+ $('clear').disabled=!list.length
+}
+$('query').oninput=refresh
+$('align').onchange=refresh
+$('all').onclick=resetFilters
+function replace(rows){
+ if(list.length&&!confirm('Replace the current review list?'))return
+ list=rows;resetFilters();$('error').textContent=''
+ if(rows.length)$('batch').scrollIntoView()
+}
+$('entry').oninput=draw
+$('entry').onsubmit=e=>{
+ e.preventDefault()
+ const x=get()
+ try{
+  audit(x)
+  const i=list.findIndex(y=>y.ticket===x.ticket)
+  if(i>=0){if(!confirm('Update this ticket in the review list?'))return;list[i]=x}
+  else if(list.length<1000)list.push(x)
+  else throw Error('Maximum 1,000 tickets')
+  resetFilters();$('error').textContent='';$('batch').scrollIntoView()
+ }catch(err){$('error').textContent=err.message;window.scrollTo(0,0)}
+}
+$('reset').onclick=()=>load(examples[0])
+$('demo').onclick=()=>replace([...examples])
+$('clear').onclick=()=>replace([])
+$('upload').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ try{if(f.size>1000000)throw Error('Maximum file size is 1 MB.');replace(parse(await f.text()))}
+ catch(err){$('error').textContent=err.message}
+ e.target.value=''
+}
+$('download').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([queueCSV(filtered)],{type:'text/csv'}))
+ a.download='handoff-audits.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function scenario(recorded){
+ return {...examples[0],recorded,transferAccess:recorded>'11:58'?'Unknown':'Yes'}
+}
+load(examples[0]);refresh()
+
+for(const button of document.querySelectorAll('[data-time]')){
+ button.onclick=()=>{
+  load(scenario(button.dataset.time))
+  $('replay').scrollIntoView({block:'nearest'})
+ }
+}
+</script></html>
